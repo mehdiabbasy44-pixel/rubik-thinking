@@ -1,0 +1,5 @@
+Use $rubik-thinking for this task.
+
+[TASK — paste the exact test task here]
+
+Do not broaden the task. Inspect the repository, show the compact Rubik Gate, execute the one selected move, and verify it.

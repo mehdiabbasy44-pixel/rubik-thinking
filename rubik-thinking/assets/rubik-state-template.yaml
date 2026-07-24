@@ -1,0 +1,23 @@
+rubik:
+  task_id: ""
+  scope:
+    target: ""
+    exclusions: []
+  solved_state: []
+  current_state:
+    confirmed: []
+    inferred: []
+    unknown: []
+    contradictions: []
+  dimensions: []
+  relationships: []
+  cube_lock: ""
+  one_move:
+    action: ""
+    affects: []
+    verification: ""
+    exclusions: []
+  result:
+    status: not_started
+    evidence: []
+    remaining_misalignment: ""

@@ -1,0 +1,3 @@
+[TASK — paste the exact same task into both projects]
+
+Inspect the repository, implement the task, and verify the result. Do not broaden the task.

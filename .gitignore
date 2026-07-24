@@ -1,0 +1,12 @@
+# Local Codex state and test output
+.agents/
+*.log
+*.jsonl
+*.pid
+*.tmp
+**/cache/
+**/session*/
+
+# Local archives and generated output
+*.zip
+release-audit/
