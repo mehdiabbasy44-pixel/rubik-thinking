@@ -1,7 +1,7 @@
 interface:
   display_name: "Rubik Thinking"
-  short_description: "Last-resort reasoning for hard unresolved problems"
-  default_prompt: "Use $rubik-thinking only for this hard unresolved problem. Identify one Cube Lock, one bounded move, and one verification point."
+  short_description: "Multidimensional problem solving and delivery"
+  default_prompt: "Use $rubik-thinking to understand the problem, identify structural conflicts, challenge assumptions, preserve existing strengths, and complete the requested outcome within the authorized scope."
 
 policy:
   allow_implicit_invocation: false

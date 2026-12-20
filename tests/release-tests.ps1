@@ -1,8 +1,8 @@
 $ErrorActionPreference = "Stop"
 $kit = Split-Path $PSScriptRoot
-$install = Join-Path $kit "install-treatment.ps1"
-$remove = Join-Path $kit "remove-treatment.ps1"
-$restore = Join-Path $kit "restore-treatment.ps1"
+$install = Join-Path $kit "scripts\install.ps1"
+$remove = Join-Path $kit "scripts\remove.ps1"
+$restore = Join-Path $kit "scripts\restore.ps1"
 $utf8NoBom = New-Object System.Text.UTF8Encoding($false, $true)
 $root = Join-Path ([IO.Path]::GetTempPath()) ("rubik-release-tests-" + [guid]::NewGuid().ToString("N"))
 $results = [System.Collections.Generic.List[object]]::new()
@@ -32,6 +32,13 @@ try {
     & $install -ProjectPath $project -AddAgentGate
     $text = [IO.File]::ReadAllText((Join-Path $project "AGENTS.md"), $utf8NoBom)
     Assert ($text.Contains($persianText)) "Persian content changed."
+    $snippet = [IO.File]::ReadAllText((Join-Path $kit "AGENTS.rubik-snippet.md"), $utf8NoBom)
+    Assert ($text.Contains($snippet.TrimEnd())) "Rubik project instructions changed during installation."
+    foreach ($file in @("SKILL.md", "agents\openai.yaml")) {
+      $expected = Get-FileHash -LiteralPath (Join-Path $kit "rubik-thinking\$file")
+      $actual = Get-FileHash -LiteralPath (Join-Path $project ".agents\skills\rubik-thinking\$file")
+      Assert ($expected.Hash -eq $actual.Hash) "Installed $file differs from the source."
+    }
   }
 
   Test-Case "reinstall without Force is non-destructive" {
@@ -85,12 +92,13 @@ try {
   Test-Case "incomplete source fails before project mutation" {
     $brokenKit = Join-Path $root "broken-kit"
     New-Item -ItemType Directory -Path (Join-Path $brokenKit "rubik-thinking\agents") -Force | Out-Null
-    Copy-Item $install (Join-Path $brokenKit "install-treatment.ps1")
+    New-Item -ItemType Directory -Path (Join-Path $brokenKit "scripts") | Out-Null
+    Copy-Item $install (Join-Path $brokenKit "scripts\install.ps1")
     [IO.File]::WriteAllText((Join-Path $brokenKit "rubik-thinking\agents\openai.yaml"), "interface: { display_name: Rubik }", $utf8NoBom)
     $target = Join-Path $root "incomplete-target"
     New-Item -ItemType Directory $target | Out-Null
     $failed = $false
-    try { & (Join-Path $brokenKit "install-treatment.ps1") -ProjectPath $target } catch { $failed = $true }
+    try { & (Join-Path $brokenKit "scripts\install.ps1") -ProjectPath $target } catch { $failed = $true }
     Assert $failed "Incomplete source was accepted."
     Assert (-not (Test-Path (Join-Path $target ".agents"))) "Project was mutated before validation."
   }
@@ -113,7 +121,9 @@ try {
 } finally {
   $results | ConvertTo-Json -Depth 4
   if (Test-Path -LiteralPath $root) {
-    Remove-Item -LiteralPath $root -Recurse -Force
+    $resolved = (Resolve-Path -LiteralPath $root).Path
+    if ($resolved -ne [IO.Path]::GetFullPath($root)) { throw "Unexpected test directory." }
+    Remove-Item -LiteralPath $resolved -Recurse -Force
   }
 }
 

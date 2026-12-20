@@ -1,5 +1,5 @@
 <!-- rubik-thinking:begin -->
-## Rubik last-resort gate
+## Rubik Thinking
 
-Use `$rubik-thinking` only after ordinary inspection cannot identify a safe next action and the unresolved problem spans conflicting systems, stakeholders, or high-risk trade-offs. Never use it for routine work or tasks with clear scope and acceptance criteria.
+Use Rubik only when the user explicitly invokes `$rubik-thinking`. Complete the requested analysis, design, or implementation within the user's approval boundaries. The optional Rubik Gate does not require a separate confirmation.
 <!-- rubik-thinking:end -->
